@@ -152,9 +152,12 @@ check_entitlement com.apple.developer.icloud-services CloudKit
 check_entitlement com.apple.developer.aps-environment production
 check_entitlement com.apple.security.app-sandbox true
 check_entitlement com.apple.security.personal-information.calendars true
-codesign -d --verbose=2 "$APP" 2>&1 | grep -q 'flags=.*runtime' || die "hardened runtime is off"
+# Read the signature once: grep -q on a pipe exits early and, under pipefail,
+# codesign's SIGPIPE would fail the check even when it matched.
+signature="$(codesign -d --verbose=2 "$APP" 2>&1)"
+grep -q 'flags=.*runtime' <<<"$signature" || die "hardened runtime is off"
 echo "ok   hardened runtime"
-codesign -d --verbose=2 "$APP" 2>&1 | grep -q "Authority=Developer ID Application" || die "not signed with Developer ID"
+grep -q "Authority=Developer ID Application" <<<"$signature" || die "not signed with Developer ID"
 echo "ok   Developer ID"
 
 MIN_MACOS="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" 2>/dev/null || true)"

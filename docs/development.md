@@ -169,7 +169,9 @@ Implementation notes (hard-won):
 
 - Assertions read the app's captured stdout (`simctl launch --console-pty`),
   because info-level OSLog lines are not persisted on simulators and are
-  invisible to `log show`.
+  invisible to `log show`. On hosts where the pty capture stays empty, run with
+  `CONSOLE_CAPTURE=logstream`, which streams the app's log with
+  `simctl spawn <udid> log stream` instead.
 - `simctl spawn <udid> defaults write/read` operates on the device-level
   preferences domain, which the app's UserDefaults merges as a *fallback*.
   Seeding works through it, but stale identity keys left there shadow real

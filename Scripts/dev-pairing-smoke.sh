@@ -48,6 +48,8 @@ fail() { printf '\n\033[1;31m[smoke FAILED %s]\033[0m %s\n' "$(elapsed_stamp)" "
 DIAG_FAILURE_RE='ShareCalDiag [A-Za-z]+ failed|ShareCalDiag acceptInvitation none-pending|ShareCal prepare pairing share probe failed|ShareCal failed to seed calendar event'
 POLL_INTERVAL="${POLL_INTERVAL:-1}"               # seconds between console checks
 
+# CONSOLE_CAPTURE=logstream captures the app's output with `simctl spawn log stream`
+# instead of `simctl launch --console-pty`, for hosts where the pty stays empty.
 CONSOLE_DIR="$DERIVED/console"
 mkdir -p "$CONSOLE_DIR" 2>/dev/null || true
 
@@ -70,8 +72,18 @@ launch_app() { # launch_app <udid> <console-log-name> [args...]
   sleep 1
   CONSOLE_LOG="$CONSOLE_DIR/$logname.log"
   : > "$CONSOLE_LOG"
-  (xcrun simctl launch --console-pty "$udid" "$BUNDLE_ID" \
-     ${seed_args[@]+"${seed_args[@]}"} "$@" > "$CONSOLE_LOG" 2>&1 &)
+  if [ "${CONSOLE_CAPTURE:-pty}" = "logstream" ]; then
+    # Some hosts get 0 bytes from --console-pty; stream the app's unified log instead.
+    pkill -f "simctl spawn $udid log stream" 2>/dev/null || true
+    (xcrun simctl spawn "$udid" log stream --level info --style compact \
+       --predicate 'process == "OurDays"' > "$CONSOLE_LOG" 2>&1 &)
+    sleep 2
+    xcrun simctl launch "$udid" "$BUNDLE_ID" \
+      ${seed_args[@]+"${seed_args[@]}"} "$@" >/dev/null 2>&1
+  else
+    (xcrun simctl launch --console-pty "$udid" "$BUNDLE_ID" \
+       ${seed_args[@]+"${seed_args[@]}"} "$@" > "$CONSOLE_LOG" 2>&1 &)
+  fi
 }
 
 wait_for_console() { # wait_for_console <console-log> <pattern> <timeout-seconds> <description>

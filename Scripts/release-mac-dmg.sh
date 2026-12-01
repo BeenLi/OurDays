@@ -6,14 +6,20 @@
 #
 # It never uploads anything. The commands to publish are printed at the end.
 #
-# One-time setup on the Mac that runs it (see docs/mac-dmg.md):
-#   1. A "Developer ID Application" certificate for team 3SF92B92JF in the login
-#      keychain (Xcode → Settings → Accounts → Manage Certificates → +).
-#   2. Notary credentials stored under one name:
+# Credentials, either of (see docs/mac-dmg.md):
+#   A. An App Store Connect API key with the Admin role (ASC_KEY_ID + ASC_ISSUER_ID,
+#      .p8 in ~/.appstoreconnect/private_keys/). Xcode signs with the cloud-managed
+#      Developer ID certificate and the same key notarizes. No local certificate
+#      means the DMG itself stays unsigned; the notarized, stapled app inside is
+#      what Gatekeeper checks.
+#   B. A local "Developer ID Application" certificate (only the Account Holder can
+#      create it) plus notary credentials stored as a keychain profile:
 #        xcrun notarytool store-credentials OurDays-notary --apple-id <id> --team-id 3SF92B92JF
+#      Then the DMG is signed, notarized and stapled as well.
 #
 # Usage: Scripts/release-mac-dmg.sh [--skip-notarize]
-#   NOTARY_PROFILE  keychain profile name (default OurDays-notary)
+#   ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH  API key (A)
+#   NOTARY_PROFILE  keychain profile name for B (default OurDays-notary)
 #   OUTPUT_DIR      where the archive, app and DMG go (default build/mac-dmg)
 #   NOTES_ZH / NOTES_EN  one-paragraph release notes for latest.json (optional)
 set -euo pipefail
@@ -38,14 +44,32 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 step "Preflight"
 [[ "$(uname)" == "Darwin" ]] || die "run this on a Mac"
 
+AUTH_ARGS=()
+USE_API_KEY=0
+NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
+if [[ -n "${ASC_KEY_ID:-}" ]]; then
+  [[ -n "${ASC_ISSUER_ID:-}" ]] || die "ASC_KEY_ID is set but ASC_ISSUER_ID is not"
+  ASC_KEY_PATH="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8}"
+  [[ -f "$ASC_KEY_PATH" ]] || die "API key file not found: $ASC_KEY_PATH"
+  USE_API_KEY=1
+  AUTH_ARGS=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+  NOTARY_AUTH=(--key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID")
+  echo "App Store Connect API key: $ASC_KEY_ID"
+fi
+
 IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' "/Developer ID Application: .*\\($TEAM_ID\\)/ { print \$2; exit }")"
-[[ -n "$IDENTITY" ]] || die "no 'Developer ID Application (…$TEAM_ID)' certificate in the keychain. Create one in Xcode → Settings → Accounts → Manage Certificates → + → Developer ID Application."
-echo "signing identity: $IDENTITY"
+if [[ -n "$IDENTITY" ]]; then
+  echo "local signing identity: $IDENTITY"
+elif [[ $USE_API_KEY -eq 1 ]]; then
+  echo "no local Developer ID certificate: the app is signed with the cloud-managed one, the DMG stays unsigned"
+else
+  die "no 'Developer ID Application (…$TEAM_ID)' certificate in the keychain and no ASC_KEY_ID for cloud signing. See docs/mac-dmg.md."
+fi
 
 if [[ $SKIP_NOTARIZE -eq 0 ]]; then
-  xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
-    || die "notary profile '$NOTARY_PROFILE' not usable. Run: xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <id> --team-id $TEAM_ID"
-  echo "notary profile: $NOTARY_PROFILE"
+  xcrun notarytool history "${NOTARY_AUTH[@]}" >/dev/null 2>&1 \
+    || die "notary credentials not usable (${NOTARY_AUTH[*]}). Set ASC_KEY_ID/ASC_ISSUER_ID, or run: xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <id> --team-id $TEAM_ID"
+  echo "notary credentials: ok"
 fi
 
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
@@ -79,6 +103,7 @@ xcodebuild archive \
   -destination 'generic/platform=macOS,variant=Mac Catalyst' \
   -archivePath "$ARCHIVE" \
   -allowProvisioningUpdates \
+  ${AUTH_ARGS[@]+"${AUTH_ARGS[@]}"} \
   ENABLE_HARDENED_RUNTIME=YES \
   'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DIRECT_DISTRIBUTION' \
   | tail -n 5
@@ -90,6 +115,7 @@ xcodebuild -exportArchive \
   -exportPath "$EXPORT_DIR" \
   -exportOptionsPlist "$EXPORT_OPTIONS" \
   -allowProvisioningUpdates \
+  ${AUTH_ARGS[@]+"${AUTH_ARGS[@]}"} \
   | tail -n 5
 [[ -d "$APP" ]] || die "export produced no OurDays.app in $EXPORT_DIR"
 
@@ -129,7 +155,7 @@ notarize() {
   local file="$1"
   echo "submitting $(basename "$file") to the notary service…"
   local out
-  out="$(xcrun notarytool submit "$file" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json || true)"
+  out="$(xcrun notarytool submit "$file" "${NOTARY_AUTH[@]}" --wait --output-format json || true)"
   echo "$out"
   local status id
   status="$(python3 -c 'import json,sys
@@ -139,7 +165,7 @@ except Exception: print("")' "$out")"
 try: print(json.loads(sys.argv[1]).get("id",""))
 except Exception: print("")' "$out")"
   if [[ "$status" != "Accepted" ]]; then
-    xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" || true
+    xcrun notarytool log "$id" "${NOTARY_AUTH[@]}" || true
     die "notarization of $(basename "$file") ended as '$status'"
   fi
 }
@@ -165,15 +191,19 @@ ditto "$APP" "$staging/OurDays.app"
 ln -s /Applications "$staging/Applications"
 hdiutil create -volname "OurDays $VERSION" -srcfolder "$staging" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG" >/dev/null
 rm -rf "$staging"
-codesign --sign "$IDENTITY" --timestamp "$DMG"
+if [[ -n "$IDENTITY" ]]; then
+  codesign --sign "$IDENTITY" --timestamp "$DMG"
+  if [[ $SKIP_NOTARIZE -eq 0 ]]; then
+    step "Notarize and staple the DMG"
+    notarize "$DMG"
+    xcrun stapler staple "$DMG"
+    xcrun stapler validate "$DMG"
+    spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+  fi
+fi
 
 if [[ $SKIP_NOTARIZE -eq 0 ]]; then
-  step "Notarize and staple the DMG"
-  notarize "$DMG"
-  xcrun stapler staple "$DMG"
-  xcrun stapler validate "$DMG"
-  step "Gatekeeper check"
-  spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+  step "Gatekeeper check (app)"
   spctl --assess --type execute --verbose=2 "$APP"
 fi
 

@@ -16,7 +16,8 @@ hide_extensions = [app_name]
 icon = defines.get("volume_icon") or None  # noqa: F821
 background = defines["background"]  # noqa: F821
 
-window_rect = ((200, 140), (640, 420))
+# 420 points of content plus the title bar, so the whole background shows.
+window_rect = ((200, 140), (640, 448))
 default_view = "icon-view"
 show_toolbar = False
 show_status_bar = False
@@ -29,6 +30,6 @@ icon_size = 112
 text_size = 13
 arrange_by = None
 icon_locations = {
-    app_name: (170, 200),
-    "Applications": (470, 200),
+    app_name: (170, 196),
+    "Applications": (470, 196),
 }

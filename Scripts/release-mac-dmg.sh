@@ -18,7 +18,9 @@
 #        xcrun notarytool store-credentials OurDays-notary --apple-id <id> --team-id 3SF92B92JF
 #      Then the DMG is signed, notarized and stapled as well.
 #
-# Usage: Scripts/release-mac-dmg.sh [--skip-notarize]
+# Usage: Scripts/release-mac-dmg.sh [--skip-notarize | --dmg-only]
+#   --dmg-only  rebuild just the DMG (and latest.json) around the app already
+#               exported and stapled in OUTPUT_DIR, e.g. after changing its look
 #   ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH  API key (A)
 #   NOTARY_PROFILE  keychain profile name for B (default OurDays-notary)
 #   OUTPUT_DIR      where the archive, app and DMG go (default build/mac-dmg)
@@ -35,11 +37,18 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-OurDays-notary}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/build/mac-dmg}"
 EXPORT_OPTIONS="$ROOT_DIR/Scripts/ExportOptions.DeveloperID.plist"
 FEED_FILE="$ROOT_DIR/docs/site/mac/latest.json"
-SKIP_NOTARIZE=0
-[[ "${1:-}" == "--skip-notarize" ]] && SKIP_NOTARIZE=1
-
 step() { printf '\n==> %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+SKIP_NOTARIZE=0
+DMG_ONLY=0
+case "${1:-}" in
+  --skip-notarize) SKIP_NOTARIZE=1 ;;
+  --dmg-only) DMG_ONLY=1 ;;
+  "") ;;
+  *) die "unknown option $1" ;;
+esac
+
 
 # ---------------------------------------------------------------- preflight
 step "Preflight"
@@ -96,6 +105,11 @@ ARCHIVE="$OUTPUT_DIR/$NAME-DeveloperID.xcarchive"
 EXPORT_DIR="$OUTPUT_DIR/$NAME-export"
 APP="$EXPORT_DIR/OurDays.app"
 DMG="$OUTPUT_DIR/OurDays-$VERSION.dmg"
+if [[ $DMG_ONLY -eq 1 ]]; then
+  [[ -d "$APP" ]] || die "--dmg-only needs an exported app at $APP"
+  xcrun stapler validate "$APP" >/dev/null || die "$APP has no stapled notarization ticket"
+  rm -f "$DMG"
+else
 rm -rf "$ARCHIVE" "$EXPORT_DIR" "$DMG"
 mkdir -p "$OUTPUT_DIR"
 
@@ -160,6 +174,8 @@ echo "ok   hardened runtime"
 grep -q "Authority=Developer ID Application" <<<"$signature" || die "not signed with Developer ID"
 echo "ok   Developer ID"
 
+fi # DMG_ONLY
+
 MIN_MACOS="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" 2>/dev/null || true)"
 
 json_field() {
@@ -193,7 +209,7 @@ notarize() {
 }
 
 # ---------------------------------------------------------------- notarize app
-if [[ $SKIP_NOTARIZE -eq 0 ]]; then
+if [[ $SKIP_NOTARIZE -eq 0 && $DMG_ONLY -eq 0 ]]; then
   step "Notarize and staple the app"
   zip="$OUTPUT_DIR/$NAME.zip"
   rm -f "$zip"
@@ -206,13 +222,26 @@ fi
 
 # ---------------------------------------------------------------- DMG
 step "Build the DMG"
-staging="$OUTPUT_DIR/dmg-staging"
-rm -rf "$staging"
-mkdir -p "$staging"
-ditto "$APP" "$staging/OurDays.app"
-ln -s /Applications "$staging/Applications"
-hdiutil create -volname "OurDays $VERSION" -srcfolder "$staging" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG" >/dev/null
-rm -rf "$staging"
+# dmgbuild writes the Finder window layout (background with the drag hint, icon
+# positions, no toolbar) straight into the image's .DS_Store, so no Finder
+# scripting is needed. It lives in a throwaway venv under the output folder.
+DMG_DIR="$ROOT_DIR/Scripts/dmg"
+venv="$OUTPUT_DIR/.dmgbuild-venv"
+if [[ ! -x "$venv/bin/dmgbuild" ]]; then
+  python3 -m venv "$venv"
+  "$venv/bin/pip" install --quiet --disable-pip-version-check 'dmgbuild>=1.6,<2'
+fi
+background="$OUTPUT_DIR/dmg-background.tiff"
+tiffutil -cathidpicheck "$DMG_DIR/background.png" "$DMG_DIR/background@2x.png" -out "$background" >/dev/null
+volume_icon="$APP/Contents/Resources/AppIcon.icns"
+[[ -f "$volume_icon" ]] || volume_icon=""
+"$venv/bin/dmgbuild" \
+  -s "$DMG_DIR/dmgbuild-settings.py" \
+  -D app="$APP" \
+  -D background="$background" \
+  -D volume_icon="$volume_icon" \
+  "OurDays $VERSION" "$DMG"
+rm -f "$background"
 if [[ -n "$IDENTITY" ]]; then
   codesign --sign "$IDENTITY" --timestamp "$DMG"
   if [[ $SKIP_NOTARIZE -eq 0 ]]; then

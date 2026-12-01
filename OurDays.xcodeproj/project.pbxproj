@@ -18,6 +18,7 @@
 		11A0004F0000000000000001 /* CalendarAccessService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A0004E0000000000000001 /* CalendarAccessService.swift */; };
 		11A000510000000000000001 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A000500000000000000001 /* AppServices.swift */; };
 		11A000530000000000000001 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A000520000000000000001 /* RootView.swift */; };
+		11D0D15700000000000000C2 /* DirectDistributionUpdateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D0D15700000000000000C1 /* DirectDistributionUpdateViews.swift */; };
 		11A000540000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A000480000000000000001 /* Models.swift */; };
 		11A000550000000000000001 /* EventServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A0004A0000000000000001 /* EventServices.swift */; };
 		11A000560000000000000001 /* CloudKitCoupleSpaceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A0004C0000000000000001 /* CloudKitCoupleSpaceService.swift */; };
@@ -67,6 +68,8 @@
 		11B88FD0C53F90C668FA0B55 /* PairingPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B4E126BDD4A88C7B8DA4AE /* PairingPolicies.swift */; };
 		11B8F6A1CFF82A73F8661C5F /* PairingPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B4E126BDD4A88C7B8DA4AE /* PairingPolicies.swift */; };
 		11B7ED5FFD1C6FADED0E50CD /* SyncPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11BAA229790393A28A8DB3A4 /* SyncPolicies.swift */; };
+		11D0D15700000000000000A2 /* DirectDistributionPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D0D15700000000000000A1 /* DirectDistributionPolicies.swift */; };
+		11D0D15700000000000000A3 /* DirectDistributionPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D0D15700000000000000A1 /* DirectDistributionPolicies.swift */; };
 		11B3DC3F355D0DB7E4639781 /* SyncPolicies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11BAA229790393A28A8DB3A4 /* SyncPolicies.swift */; };
 		11B83F37C718F69AD979C1BE /* ActivityAndNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11BEA5B1AEB4BC585D481B2D /* ActivityAndNotificationTests.swift */; };
 		11BAAB3F34B0B4796E52B1AA /* CalendarMirrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B78456CF0F93A015DB4958 /* CalendarMirrorTests.swift */; };
@@ -83,6 +86,7 @@
 		11B8EC6648A651EB1072445D /* ShareCalSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B085FDDB3BB0BECF73E576 /* ShareCalSceneDelegate.swift */; };
 		11BB740084CB539F183DB621 /* CloudSharingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11BF559D75F2160305BCCA94 /* CloudSharingController.swift */; };
 		11B1C3DEC9A5F096BE6DD665 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B21571EFF6DB73CEAAB6D5 /* SettingsStore.swift */; };
+		11D0D15700000000000000B2 /* DirectDistributionUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D0D15700000000000000B1 /* DirectDistributionUpdater.swift */; };
 		11BC90359E3B587847206909 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B21571EFF6DB73CEAAB6D5 /* SettingsStore.swift */; };
 		11B2A1361D837BF44D9FC5BA /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B276FF0E19D22E500E7DAC /* SyncCoordinator.swift */; };
 		11BDC81D4E60B21BB1002ECC /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B276FF0E19D22E500E7DAC /* SyncCoordinator.swift */; };
@@ -124,6 +128,7 @@
 		11A0004E0000000000000001 /* CalendarAccessService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAccessService.swift; sourceTree = "<group>"; };
 		11A000500000000000000001 /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
 		11A000520000000000000001 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		11D0D15700000000000000C1 /* DirectDistributionUpdateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectDistributionUpdateViews.swift; sourceTree = "<group>"; };
 		11A000570000000000000001 /* OurDaysLocal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OurDaysLocal.entitlements; sourceTree = "<group>"; };
 		11A000580000000000000001 /* OurDaysProduction.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OurDaysProduction.entitlements; sourceTree = "<group>"; };
 		11BDD11F09C503BD4E7BAD35 /* ActivityTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTabView.swift; sourceTree = "<group>"; };
@@ -158,6 +163,7 @@
 		11BA69D6F08AF3455E74A215 /* MemberIdentityPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberIdentityPolicies.swift; sourceTree = "<group>"; };
 		11B4E126BDD4A88C7B8DA4AE /* PairingPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingPolicies.swift; sourceTree = "<group>"; };
 		11BAA229790393A28A8DB3A4 /* SyncPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncPolicies.swift; sourceTree = "<group>"; };
+		11D0D15700000000000000A1 /* DirectDistributionPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectDistributionPolicies.swift; sourceTree = "<group>"; };
 		11BEA5B1AEB4BC585D481B2D /* ActivityAndNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAndNotificationTests.swift; sourceTree = "<group>"; };
 		11B78456CF0F93A015DB4958 /* CalendarMirrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarMirrorTests.swift; sourceTree = "<group>"; };
 		11B76C2644F58B26BDCC19C6 /* CloudKitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitTests.swift; sourceTree = "<group>"; };
@@ -171,6 +177,7 @@
 		11B085FDDB3BB0BECF73E576 /* ShareCalSceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCalSceneDelegate.swift; sourceTree = "<group>"; };
 		11BF559D75F2160305BCCA94 /* CloudSharingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSharingController.swift; sourceTree = "<group>"; };
 		11B21571EFF6DB73CEAAB6D5 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		11D0D15700000000000000B1 /* DirectDistributionUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectDistributionUpdater.swift; sourceTree = "<group>"; };
 		11B276FF0E19D22E500E7DAC /* SyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinator.swift; sourceTree = "<group>"; };
 		11B234E0B58F23EDF1395C86 /* AgendaPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaPolicies.swift; sourceTree = "<group>"; };
 		D633CE453722FC327988B7D2 /* OwnSettingsRelayPolicies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnSettingsRelayPolicies.swift; sourceTree = "<group>"; };
@@ -267,6 +274,7 @@
 			isa = PBXGroup;
 			children = (
 				11A000520000000000000001 /* RootView.swift */,
+				11D0D15700000000000000C1 /* DirectDistributionUpdateViews.swift */,
 				11BF559D75F2160305BCCA94 /* CloudSharingController.swift */,
 				11B609B2901DF1E7CD1180F5 /* WeekAgendaView.swift */,
 				11B10119F8CEB09342887F54 /* Settings */,
@@ -347,6 +355,7 @@
 				11A0004E0000000000000001 /* CalendarAccessService.swift */,
 				11A0004A0000000000000001 /* EventServices.swift */,
 				11B21571EFF6DB73CEAAB6D5 /* SettingsStore.swift */,
+				11D0D15700000000000000B1 /* DirectDistributionUpdater.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -368,6 +377,7 @@
 				D633CE453722FC327988B7D2 /* OwnSettingsRelayPolicies.swift */,
 				11B79D609684453E26B2F62C /* CloudKitPolicies.swift */,
 				11BAA229790393A28A8DB3A4 /* SyncPolicies.swift */,
+				11D0D15700000000000000A1 /* DirectDistributionPolicies.swift */,
 				11B4E126BDD4A88C7B8DA4AE /* PairingPolicies.swift */,
 				11BA69D6F08AF3455E74A215 /* MemberIdentityPolicies.swift */,
 				11B58F13780D4B0FB9789416 /* InvitationAndAccessRequestPolicies.swift */,
@@ -520,6 +530,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				11D0D15700000000000000C2 /* DirectDistributionUpdateViews.swift in Sources */,
+				11D0D15700000000000000B2 /* DirectDistributionUpdater.swift in Sources */,
+				11D0D15700000000000000A2 /* DirectDistributionPolicies.swift in Sources */,
 				11B1094864BE9194D7BECAE6 /* CloudKitDiagnostics.swift in Sources */,
 				11BBC1B26A10734A765C071A /* LaunchDiagnostics.swift in Sources */,
 				11BC3CC426E32618D0FCAD7E /* LaunchDiagnosticPolicies.swift in Sources */,
@@ -576,6 +589,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				11D0D15700000000000000A3 /* DirectDistributionPolicies.swift in Sources */,
 				11BDA7551046B3BAB240F2BF /* CloudKitDiagnostics.swift in Sources */,
 				11B755414965A4AF0B5A08B1 /* LaunchDiagnosticPolicies.swift in Sources */,
 				11BF5D5B0460BCC31799D5F1 /* AgendaPolicies.swift in Sources */,

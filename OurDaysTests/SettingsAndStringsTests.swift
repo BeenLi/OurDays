@@ -264,3 +264,81 @@ final class OurDaysRedesignPolicyTests: XCTestCase {
         XCTAssertFalse(allDay.contains("–"), allDay)
     }
 }
+
+final class DirectDistributionUpdatePolicyTests: XCTestCase {
+    private let macOS27 = OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 1)
+
+    private func feed(
+        build: Int = 42,
+        downloadURL: String = "https://github.com/BeenLi/OurDays/releases/download/v2.2/OurDays.dmg",
+        minimumSystemVersion: String? = nil
+    ) -> DirectDistributionUpdateFeed {
+        DirectDistributionUpdateFeed(
+            version: "2.2",
+            build: build,
+            downloadURL: URL(string: downloadURL)!,
+            releaseNotesURL: nil,
+            notesZh: "中文说明",
+            notesEn: nil,
+            minimumSystemVersion: minimumSystemVersion
+        )
+    }
+
+    func testDecodesTheFeedTheReleaseScriptWrites() throws {
+        let json = """
+        {"version":"2.2","build":42,"downloadURL":"https://github.com/BeenLi/OurDays/releases/download/v2.2/OurDays.dmg",
+         "releaseNotesURL":"https://github.com/BeenLi/OurDays/releases/tag/v2.2","notesZh":"修复","notesEn":"Fixes","minimumSystemVersion":"15.0"}
+        """
+        let decoded = try XCTUnwrap(DirectDistributionUpdatePolicy.decode(Data(json.utf8)))
+        XCTAssertEqual(decoded.build, 42)
+        XCTAssertEqual(decoded.minimumSystemVersion, "15.0")
+    }
+
+    func testRejectsFeedsThatPointAnywhereElse() {
+        for url in ["http://github.com/x.dmg", "https://evil.example/OurDays.dmg", "https://github.com.evil.example/x.dmg"] {
+            let json = #"{"version":"2.2","build":42,"downloadURL":"\#(url)"}"#
+            XCTAssertNil(DirectDistributionUpdatePolicy.decode(Data(json.utf8)), url)
+        }
+        XCTAssertNil(DirectDistributionUpdatePolicy.decode(Data("not json".utf8)))
+        XCTAssertNotNil(DirectDistributionUpdatePolicy.decode(Data(#"{"version":"2.2","build":42,"downloadURL":"https://ourdays.cn/mac/OurDays.dmg"}"#.utf8)))
+    }
+
+    func testOffersOnlyAHigherBuild() {
+        XCTAssertNotNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(build: 42), currentBuild: "41", systemVersion: macOS27))
+        XCTAssertNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(build: 41), currentBuild: "41", systemVersion: macOS27))
+        XCTAssertNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(build: 40), currentBuild: "41", systemVersion: macOS27))
+        XCTAssertNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(build: 42), currentBuild: nil, systemVersion: macOS27))
+        XCTAssertNil(DirectDistributionUpdatePolicy.availableUpdate(feed: nil, currentBuild: "41", systemVersion: macOS27))
+    }
+
+    func testSkipsABuildThisMacCannotRun() {
+        XCTAssertNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(minimumSystemVersion: "28.0"), currentBuild: "41", systemVersion: macOS27))
+        XCTAssertNotNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(minimumSystemVersion: "27.2"), currentBuild: "41", systemVersion: macOS27))
+        XCTAssertNotNil(DirectDistributionUpdatePolicy.availableUpdate(feed: feed(minimumSystemVersion: "garbage"), currentBuild: "41", systemVersion: macOS27))
+    }
+
+    func testPromptsOncePerNewBuild() {
+        XCTAssertTrue(DirectDistributionUpdatePolicy.shouldPrompt(update: feed(build: 42), dismissedBuild: nil))
+        XCTAssertFalse(DirectDistributionUpdatePolicy.shouldPrompt(update: feed(build: 42), dismissedBuild: 42))
+        XCTAssertTrue(DirectDistributionUpdatePolicy.shouldPrompt(update: feed(build: 43), dismissedBuild: 42))
+        XCTAssertFalse(DirectDistributionUpdatePolicy.shouldPrompt(update: nil, dismissedBuild: nil))
+    }
+
+    func testChecksAtMostEverySixHours() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertTrue(DirectDistributionUpdatePolicy.shouldCheck(lastCheckedAt: nil, now: now))
+        XCTAssertFalse(DirectDistributionUpdatePolicy.shouldCheck(lastCheckedAt: now.addingTimeInterval(-3600), now: now))
+        XCTAssertTrue(DirectDistributionUpdatePolicy.shouldCheck(lastCheckedAt: now.addingTimeInterval(-6 * 3600), now: now))
+        XCTAssertTrue(DirectDistributionUpdatePolicy.shouldCheck(lastCheckedAt: now.addingTimeInterval(3600), now: now))
+    }
+
+    func testNotesFallBackToTheOtherLanguage() {
+        XCTAssertEqual(DirectDistributionUpdatePolicy.notes(feed(), language: .chinese), "中文说明")
+        XCTAssertEqual(DirectDistributionUpdatePolicy.notes(feed(), language: .english), "中文说明")
+    }
+
+    func testOnlyTheDirectBuildChecksForUpdates() {
+        // Unit tests are built without DIRECT_DISTRIBUTION, like the App Store build.
+        XCTAssertFalse(DirectDistribution.isEnabled)
+    }
+}

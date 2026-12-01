@@ -477,6 +477,9 @@ struct SettingsTabView: View {
                 }
                 .accessibilityIdentifier("settings-data-recovery-link")
                 LabeledContent(strings.versionLabel, value: AppLegalInfo.versionText)
+                if DirectDistribution.isEnabled {
+                    DirectDistributionUpdateRow(strings: strings)
+                }
                 if let icpNumber = AppLegalInfo.icpFilingNumber {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(strings.icpFilingLabel)

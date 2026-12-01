@@ -6,6 +6,7 @@ OurDays (formerly ShareCal) is a shared calendar iOS app for couples, **strictly
 
 [![App Store](https://img.shields.io/badge/App%20Store-OurDays-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6772868166)
 [![Website](https://img.shields.io/badge/Website-ourdays.cn-ff7a59)](https://ourdays.cn)
+[![Mac DMG](https://img.shields.io/badge/Mac-Download%20DMG-555?logo=apple&logoColor=white)](https://github.com/BeenLi/OurDays/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![iOS CI](https://github.com/BeenLi/OurDays/actions/workflows/ios-ci.yml/badge.svg)](https://github.com/BeenLi/OurDays/actions/workflows/ios-ci.yml)
 
@@ -29,7 +30,7 @@ A short film, under two minutes (Chinese narration with subtitles). Also on [our
 - **Survives reinstall**: pairing, comments and invitations all live in your own iCloud. On first launch after reinstalling, if existing data is found, choose "Keep using existing iCloud data" to restore the pairing day, nickname and avatar without pairing again; events deleted while the app was gone get tombstones too, so nothing lingers on your partner's side.
 - **Chinese and English**: built-in Chinese and English strings, switchable in settings.
 - **Foldables and wide screens**: fills both iPhone Duo screens; on wide screens lists are capped in width and centered.
-- **Mac version**: an iPhone and a Mac on the same Apple ID hand over your note name, selected calendars, default visibility, language and pairing day; the Mac uploads its own events too, and the same event on both devices is matched by `stableKey`, so it never shows twice.
+- **Mac version**: an iPhone and a Mac on the same Apple ID hand over your note name, selected calendars, default visibility, language and pairing day; the Mac uploads its own events too, and the same event on both devices is matched by `stableKey`, so it never shows twice. Besides the Mac App Store, the Mac app is available as an [Apple-notarized DMG](https://github.com/BeenLi/OurDays/releases/latest) (macOS 15 or later; also on [ourdays.cn](https://ourdays.cn/mac/OurDays.dmg)): open it and drag OurDays into Applications. It is the same app with the same iCloud data as the store version, so keep one of the two on a Mac; it tells you when a new version is out. How it is built: [docs/mac-dmg.md](docs/mac-dmg.md).
 
 ## Product UI
 

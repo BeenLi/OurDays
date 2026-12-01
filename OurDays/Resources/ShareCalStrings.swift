@@ -372,6 +372,24 @@ struct ShareCalStrings {
     var aboutSection: String { text("About", "关于") }
     var versionLabel: String { text("Version", "版本") }
     var icpFilingLabel: String { text("ICP Filing (China)", "APP 备案号") }
+    var updateCheckButton: String { text("Check for Updates", "检查更新") }
+    var updateChecking: String { text("Checking…", "正在检查…") }
+    var updateUpToDate: String { text("Up to date", "已是最新版本") }
+    var updateCheckFailed: String { text("Couldn't check", "暂时无法检查") }
+    var updateDownloadButton: String { text("Download", "下载") }
+    var updateLaterButton: String { text("Later", "以后再说") }
+    func updateAvailableRow(_ version: String) -> String {
+        text("Version \(version) available", "有新版本 \(version)")
+    }
+    func updateAvailableTitle(_ version: String) -> String {
+        text("OurDays \(version) is available", "OurDays \(version) 可以更新了")
+    }
+    var updateAvailableHint: String {
+        text(
+            "Open the downloaded DMG and drag OurDays into Applications to replace this version. Your data stays in iCloud.",
+            "打开下载好的 DMG，把 OurDays 拖进「应用程序」替换当前版本即可，数据都在 iCloud 里，不会丢。"
+        )
+    }
     var calendarAccessAlreadyEnabled: String { text("Calendar access is already enabled.", "日历访问权限已启用。") }
     var calendarAccessMustBeChanged: String {
         text("Calendar access must be changed in iPhone Settings.", "需要在 iPhone 设置中更改日历访问权限。")

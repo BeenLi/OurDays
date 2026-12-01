@@ -103,6 +103,7 @@ struct RootView: View {
     // already at the limit of what the type-checker solves in reasonable time.
     var body: some View {
         rootContent
+            .directDistributionUpdatePrompt(strings: settings.strings)
             .task { await requestReviewAtHappyMomentIfNeeded() }
             .onChange(of: comments.count) { _, _ in
                 Task { await requestReviewAtHappyMomentIfNeeded() }
@@ -377,7 +378,9 @@ struct RootView: View {
     /// comment or the calendar is on screen first, and never covers a sheet or alert.
     @MainActor
     private func requestReviewAtHappyMomentIfNeeded() async {
-        guard ReviewPromptPolicy.isAllowed(launchArguments: ProcessInfo.processInfo.arguments) else { return }
+        // A DMG install has no App Store page behind it to rate.
+        guard !DirectDistribution.isEnabled,
+              ReviewPromptPolicy.isAllowed(launchArguments: ProcessInfo.processInfo.arguments) else { return }
         try? await Task.sleep(for: .seconds(2))
         guard scenePhase == .active,
               activeRootSheet == nil,

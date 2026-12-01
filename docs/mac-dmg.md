@@ -6,7 +6,7 @@ Mac 版除了 Mac App Store，还提供一份 Apple 公证过的 DMG，挂在 [G
 
 两种凭据任选其一：
 
-**A. App Store Connect API 密钥（Admin 角色，推荐）**：把 `.p8` 放在 `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`，运行时带上 `ASC_KEY_ID` 和 `ASC_ISSUER_ID`。Xcode 用 Apple 云端托管的 Developer ID 证书签名（App Store Connect 里该用户要勾「访问云端管理的 Developer ID 证书」），同一把密钥也拿来公证。本机没有 Developer ID 私钥，所以 DMG 外壳不签名；Gatekeeper 检查的是里面那个公证并 staple 过的 app。
+**A. 云端 Developer ID 证书 + API 密钥公证（推荐）**：Xcode 里登录的 Admin 账号在 App Store Connect 勾了「访问云端管理的 Developer ID 证书」，导出时 Xcode 就用 Apple 云端托管的证书给 app 签名；公证用一把 App Store Connect API 密钥（`.p8` 放在 `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`，运行时带上 `ASC_KEY_ID` 和 `ASC_ISSUER_ID`）。API 密钥本身没有云端签名权限，所以默认只拿它公证；`ASC_SIGN_WITH_KEY=1` 才让签名也走密钥。本机没有 Developer ID 私钥，所以 DMG 外壳不签名；Gatekeeper 检查的是里面那个公证并 staple 过的 app。
 
 **B. 本机 Developer ID 证书 + 公证凭据**：
 1. 用**账户持有人**的 Apple ID 登录 Xcode → Settings → Accounts → Manage Certificates → 「+」→ Developer ID Application（Admin 建不了）。建好后导出 .p12 备份。

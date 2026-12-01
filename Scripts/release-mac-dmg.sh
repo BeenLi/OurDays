@@ -7,9 +7,10 @@
 # It never uploads anything. The commands to publish are printed at the end.
 #
 # Credentials, either of (see docs/mac-dmg.md):
-#   A. An App Store Connect API key with the Admin role (ASC_KEY_ID + ASC_ISSUER_ID,
-#      .p8 in ~/.appstoreconnect/private_keys/). Xcode signs with the cloud-managed
-#      Developer ID certificate and the same key notarizes. No local certificate
+#   A. An Xcode account (Admin) allowed to use the cloud-managed Developer ID
+#      certificate, which signs the app, plus an App Store Connect API key
+#      (ASC_KEY_ID + ASC_ISSUER_ID, .p8 in ~/.appstoreconnect/private_keys/) that
+#      notarizes (ASC_SIGN_WITH_KEY=1 signs with the key too). No local certificate
 #      means the DMG itself stays unsigned; the notarized, stapled app inside is
 #      what Gatekeeper checks.
 #   B. A local "Developer ID Application" certificate (only the Account Holder can
@@ -57,13 +58,20 @@ if [[ -n "${ASC_KEY_ID:-}" ]]; then
   echo "App Store Connect API key: $ASC_KEY_ID"
 fi
 
+# Cloud-managed Developer ID signing needs a per-user permission in App Store
+# Connect that API keys may not carry, while the Admin account signed in to Xcode
+# does. So by default archive/export use the Xcode account and the key only
+# notarizes; ASC_SIGN_WITH_KEY=1 makes xcodebuild use the key too.
+SIGN_AUTH_ARGS=()
+if [[ $USE_API_KEY -eq 1 && "${ASC_SIGN_WITH_KEY:-0}" == "1" ]]; then
+  SIGN_AUTH_ARGS=("${AUTH_ARGS[@]}")
+fi
+
 IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' "/Developer ID Application: .*\\($TEAM_ID\\)/ { print \$2; exit }")"
 if [[ -n "$IDENTITY" ]]; then
   echo "local signing identity: $IDENTITY"
-elif [[ $USE_API_KEY -eq 1 ]]; then
-  echo "no local Developer ID certificate: the app is signed with the cloud-managed one, the DMG stays unsigned"
 else
-  die "no 'Developer ID Application (…$TEAM_ID)' certificate in the keychain and no ASC_KEY_ID for cloud signing. See docs/mac-dmg.md."
+  echo "no local Developer ID certificate: Xcode signs the app with the cloud-managed one, the DMG stays unsigned"
 fi
 
 if [[ $SKIP_NOTARIZE -eq 0 ]]; then
@@ -103,7 +111,7 @@ xcodebuild archive \
   -destination 'generic/platform=macOS,variant=Mac Catalyst' \
   -archivePath "$ARCHIVE" \
   -allowProvisioningUpdates \
-  ${AUTH_ARGS[@]+"${AUTH_ARGS[@]}"} \
+  ${SIGN_AUTH_ARGS[@]+"${SIGN_AUTH_ARGS[@]}"} \
   ENABLE_HARDENED_RUNTIME=YES \
   'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DIRECT_DISTRIBUTION' \
   | tail -n 5
@@ -115,7 +123,7 @@ xcodebuild -exportArchive \
   -exportPath "$EXPORT_DIR" \
   -exportOptionsPlist "$EXPORT_OPTIONS" \
   -allowProvisioningUpdates \
-  ${AUTH_ARGS[@]+"${AUTH_ARGS[@]}"} \
+  ${SIGN_AUTH_ARGS[@]+"${SIGN_AUTH_ARGS[@]}"} \
   | tail -n 5
 [[ -d "$APP" ]] || die "export produced no OurDays.app in $EXPORT_DIR"
 

@@ -36,7 +36,7 @@ NOTES_ZH="这一版修了什么" NOTES_EN="What changed" Scripts/release-mac-dmg
 结束时会打印发布命令，按顺序执行：
 
 1. `gh release upload vX.Y build/mac-dmg/OurDays-X.Y.dmg --clobber`（GitHub Release，没有就先建）
-2. `scp build/mac-dmg/OurDays-X.Y.dmg tencent:/usr/share/nginx/html/mac/`
+2. `scp build/mac-dmg/OurDays-X.Y.dmg tencent:/usr/share/nginx/html/mac/`，再在服务器上复制一份成 `mac/OurDays.dmg`（README 和官网按钮用的固定链接）
 3. `scp docs/site/mac/latest.json tencent:/usr/share/nginx/html/mac/latest.json`，并把这个文件提交到 main（GitHub 上的备份源）
 
 先传 DMG 再更新 latest.json，App 就不会提示一个还下载不到的版本。

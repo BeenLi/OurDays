@@ -295,6 +295,8 @@ To publish (in this order, so nobody is offered a file that is not up yet):
   1. GitHub Release:  gh release upload v$VERSION "$DMG" --clobber
      (create the release first if v$VERSION does not exist yet)
   2. ourdays.cn:      scp "$DMG" tencent:/usr/share/nginx/html/mac/
+                      ssh tencent 'cp /usr/share/nginx/html/mac/$(basename "$DMG") /usr/share/nginx/html/mac/OurDays.dmg'
+                      (OurDays.dmg is the stable link the README and the site button use)
   3. Update feed:     scp "$FEED_FILE" tencent:/usr/share/nginx/html/mac/latest.json
                       and commit docs/site/mac/latest.json to main (the GitHub copy of the feed).
 EOF

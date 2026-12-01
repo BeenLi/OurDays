@@ -6,6 +6,7 @@ OurDays（原名 ShareCal）是一款**严格两人配对**的情侣共享日历
 
 [![App Store](https://img.shields.io/badge/App%20Store-OurDays-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/cn/app/id6772868166)
 [![官网](https://img.shields.io/badge/官网-ourdays.cn-ff7a59)](https://ourdays.cn)
+[![Mac DMG](https://img.shields.io/badge/Mac-下载%20DMG-555?logo=apple&logoColor=white)](https://ourdays.cn/mac/OurDays.dmg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![iOS CI](https://github.com/BeenLi/OurDays/actions/workflows/ios-ci.yml/badge.svg)](https://github.com/BeenLi/OurDays/actions/workflows/ios-ci.yml)
 
@@ -29,7 +30,7 @@ https://github.com/user-attachments/assets/42fc867b-9cdc-41ec-a2e4-041bf91b71c9
 - **删除重装可恢复**：配对、评论、邀请都在自己的 iCloud 里。重装后首次启动若检测到已有数据，选「继续使用现有 iCloud 数据」即可找回配对日、昵称头像，不用重新配对；App 不在期间删掉的日程也会补发墓碑，对方那边不会残留。
 - **中英双语**：内置中 / 英文案，可在设置中切换。
 - **折叠屏与宽屏**：iPhone Duo 内外屏都铺满全屏，宽屏上列表限宽居中。
-- **Mac 版**：同一 Apple ID 的 iPhone 和 Mac 互相接力备注名、所选日历、默认可见性、语言和配对日；Mac 也上传自己的日程，两台设备上的同一条日程按 `stableKey` 认成一条，不会重复。
+- **Mac 版**：同一 Apple ID 的 iPhone 和 Mac 互相接力备注名、所选日历、默认可见性、语言和配对日；Mac 也上传自己的日程，两台设备上的同一条日程按 `stableKey` 认成一条，不会重复。Mac 版除了 Mac App Store，也可以[直接下载 Apple 公证过的 DMG](https://ourdays.cn/mac/OurDays.dmg)（macOS 15 及以上，[GitHub Release](https://github.com/BeenLi/OurDays/releases/latest) 有同一份），打开后把 OurDays 拖进「应用程序」；它和商店版是同一个 App、同一份 iCloud 数据，一台 Mac 装其中一个即可，有新版本时 App 会提示。打包流程见 [docs/mac-dmg.md](docs/mac-dmg.md)。
 
 ## 产品 UI
 

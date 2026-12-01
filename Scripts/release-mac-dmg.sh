@@ -162,22 +162,33 @@ echo "ok   Developer ID"
 
 MIN_MACOS="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" 2>/dev/null || true)"
 
+json_field() {
+  python3 -c 'import json,sys
+try: print(json.loads(sys.argv[1]).get(sys.argv[2],""))
+except Exception: print("")' "$1" "$2"
+}
+
+# Submit, then wait on the submission id. Waiting is separate so a dropped
+# connection or a sleeping Mac only costs a retry of the wait: the submission
+# keeps going on Apple's side (a team's first ones can take an hour or more).
 notarize() {
-  local file="$1"
+  local file="$1" out id status="" attempt
   echo "submitting $(basename "$file") to the notary service…"
-  local out
-  out="$(xcrun notarytool submit "$file" "${NOTARY_AUTH[@]}" --wait --output-format json || true)"
-  echo "$out"
-  local status id
-  status="$(python3 -c 'import json,sys
-try: print(json.loads(sys.argv[1]).get("status",""))
-except Exception: print("")' "$out")"
-  id="$(python3 -c 'import json,sys
-try: print(json.loads(sys.argv[1]).get("id",""))
-except Exception: print("")' "$out")"
+  out="$(xcrun notarytool submit "$file" "${NOTARY_AUTH[@]}" --output-format json)" || die "upload to the notary service failed"
+  id="$(json_field "$out" id)"
+  [[ -n "$id" ]] || die "notary service returned no submission id: $out"
+  echo "submission $id"
+  for attempt in 1 2 3 4 5 6; do
+    out="$(xcrun notarytool wait "$id" "${NOTARY_AUTH[@]}" --timeout 2h --output-format json 2>/dev/null || true)"
+    status="$(json_field "$out" status)"
+    [[ -n "$status" && "$status" != "In Progress" ]] && break
+    echo "still waiting on $id (attempt $attempt)…"
+    sleep 30
+  done
+  echo "status: $status"
   if [[ "$status" != "Accepted" ]]; then
     xcrun notarytool log "$id" "${NOTARY_AUTH[@]}" || true
-    die "notarization of $(basename "$file") ended as '$status'"
+    die "notarization of $(basename "$file") ended as '${status:-unknown}' (resume later with: xcrun notarytool wait $id)"
   fi
 }
 

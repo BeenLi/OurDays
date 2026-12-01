@@ -1,0 +1,11 @@
+{
+  "version": "2.1",
+  "build": 41,
+  "downloadURL": "https://ourdays.cn/mac/OurDays-2.1.dmg",
+  "releaseNotesURL": "https://github.com/BeenLi/OurDays/releases/tag/v2.1",
+  "notesZh": null,
+  "notesEn": null,
+  "minimumSystemVersion": "15.0",
+  "sha256": "00d8c6501db085812d1225ab30a4b04d41d7c97d1eaadfeb4566889d0faa8b70",
+  "size": 3492792
+}
